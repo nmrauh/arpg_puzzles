@@ -1,0 +1,196 @@
+{
+ "base": {
+  "head": [
+   "Chr_Head_Male_02",
+   "Chr_Eyebrow_Male_01"
+  ],
+  "hair": [
+   "Chr_Hair_10"
+  ],
+  "chest": [
+   "Chr_Torso_Male_00",
+   "Chr_ArmUpperLeft_Male_00",
+   "Chr_ArmUpperRight_Male_00"
+  ],
+  "gloves": [
+   "Chr_HandLeft_Male_00",
+   "Chr_HandRight_Male_00",
+   "Chr_ArmLowerLeft_Male_00",
+   "Chr_ArmLowerRight_Male_00"
+  ],
+  "pants": [
+   "Chr_Hips_Male_14"
+  ],
+  "boots": [
+   "Chr_LegLeft_Male_00",
+   "Chr_LegRight_Male_00"
+  ]
+ },
+ "items": [
+  {
+   "id": "helm_a",
+   "slot": "helm",
+   "tex": "helm_a",
+   "meshes": [
+    "Chr_HeadCoverings_No_Hair_04"
+   ]
+  },
+  {
+   "id": "helm_b",
+   "slot": "helm",
+   "tex": "01",
+   "meshes": [
+    "Chr_HeadCoverings_No_Hair_09"
+   ]
+  },
+  {
+   "id": "helm_c",
+   "slot": "helm",
+   "tex": "05",
+   "meshes": [
+    "Chr_HeadCoverings_No_Hair_01"
+   ]
+  },
+  {
+   "id": "chest_a",
+   "slot": "chest",
+   "tex": "chest_a",
+   "meshes": [
+    "Chr_Torso_Male_16",
+    "Chr_ArmUpperLeft_Male_05",
+    "Chr_ArmUpperRight_Male_05"
+   ]
+  },
+  {
+   "id": "chest_b",
+   "slot": "chest",
+   "tex": "06",
+   "meshes": [
+    "Chr_Torso_Male_14",
+    "Chr_ArmUpperLeft_Male_13",
+    "Chr_ArmUpperRight_Male_13"
+   ]
+  },
+  {
+   "id": "chest_c",
+   "slot": "chest",
+   "tex": "02",
+   "meshes": [
+    "Chr_Torso_Male_10",
+    "Chr_ArmUpperLeft_Male_20",
+    "Chr_ArmUpperRight_Male_20"
+   ]
+  },
+  {
+   "id": "pants_a",
+   "slot": "pants",
+   "tex": "01",
+   "meshes": [
+    "Chr_Hips_Male_22"
+   ]
+  },
+  {
+   "id": "pants_b",
+   "slot": "pants",
+   "tex": "pants_b",
+   "meshes": [
+    "Chr_Hips_Male_13"
+   ]
+  },
+  {
+   "id": "pants_c",
+   "slot": "pants",
+   "tex": "pants_c",
+   "meshes": [
+    "Chr_Hips_Male_26"
+   ]
+  },
+  {
+   "id": "gloves_a",
+   "slot": "gloves",
+   "tex": "gloves_a",
+   "meshes": [
+    "Chr_HandLeft_Male_12",
+    "Chr_HandRight_Male_12",
+    "Chr_ArmLowerLeft_Male_15",
+    "Chr_ArmLowerRight_Male_15"
+   ]
+  },
+  {
+   "id": "gloves_b",
+   "slot": "gloves",
+   "tex": "gloves_b",
+   "meshes": [
+    "Chr_HandLeft_Male_09",
+    "Chr_HandRight_Male_09",
+    "Chr_ArmLowerLeft_Male_10",
+    "Chr_ArmLowerRight_Male_10"
+   ]
+  },
+  {
+   "id": "gloves_c",
+   "slot": "gloves",
+   "tex": "gloves_c",
+   "meshes": [
+    "Chr_HandLeft_Male_08",
+    "Chr_HandRight_Male_08",
+    "Chr_ArmLowerLeft_Male_18",
+    "Chr_ArmLowerRight_Male_18"
+   ]
+  },
+  {
+   "id": "boots_a",
+   "slot": "boots",
+   "tex": "boots_a",
+   "meshes": [
+    "Chr_LegLeft_Male_14",
+    "Chr_LegRight_Male_14"
+   ]
+  },
+  {
+   "id": "boots_b",
+   "slot": "boots",
+   "tex": "01",
+   "meshes": [
+    "Chr_LegLeft_Male_09",
+    "Chr_LegRight_Male_09"
+   ]
+  },
+  {
+   "id": "boots_c",
+   "slot": "boots",
+   "tex": "boots_c",
+   "meshes": [
+    "Chr_LegLeft_Male_12",
+    "Chr_LegRight_Male_12"
+   ]
+  },
+  {
+   "id": "shoulders_a",
+   "slot": "shoulders",
+   "tex": "02",
+   "meshes": [
+    "Chr_ShoulderAttachLeft_06",
+    "Chr_ShoulderAttachRight_06"
+   ]
+  },
+  {
+   "id": "shoulders_b",
+   "slot": "shoulders",
+   "tex": "shoulders_b",
+   "meshes": [
+    "Chr_ShoulderAttachLeft_09",
+    "Chr_ShoulderAttachRight_09"
+   ]
+  },
+  {
+   "id": "shoulders_c",
+   "slot": "shoulders",
+   "tex": "shoulders_c",
+   "meshes": [
+    "Chr_ShoulderAttachLeft_11",
+    "Chr_ShoulderAttachRight_11"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resistance cap puzzle</title>
+<meta name="claude:search" content="An action RPG gearing puzzle: drag armor pieces from an inventory onto a 3D character's helm, chest, pants, gloves, boots and shoulder slots. Each piece carries fire, cold, lightning and poison resistance, and the goal is to cap all four at 75%. A dark fantasy character sheet and inventory screen in bronze frames, like a loot game's equipment panel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--page:#F0ECD7;--panel:#2a221c;--panel2:#30271f;--card:#1c1714;--line:#4e3f30;--frame:#6e5a44;--gold:#d8a657;--ink:#e6dccb;--dim:#a8998a;
+--well:#3a2c20;--well2:#17120f;--fire:#ff7246;--cold:#62c6ff;--light:#ffd84a;--poison:#86dd4f;--ok:#86dd4f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--page);color:var(--ink);font:18px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+/* dark panel inside a mid-tone bronze frame: steps the eye down from the cream page */
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:6px solid var(--frame);border-radius:6px;padding:14px}
+h2{font:600 20px/1.1 Cinzel,serif;margin:0 0 10px;color:var(--gold);display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+h2 small{font:500 16px "Alegreya Sans",sans-serif;color:var(--dim)}
+.paper{display:grid;grid-template-columns:86px minmax(0,1fr) 86px;gap:10px;align-items:stretch}
+.col{display:flex;flex-direction:column;justify-content:space-around;gap:10px}
+#view{position:relative;height:min(440px,62vh);min-height:330px;border-radius:4px;background:radial-gradient(closest-side at 50% 58%,var(--well),var(--well2));border:1px solid #0009;overflow:hidden;touch-action:none}
+#view canvas{display:block;width:100%;height:100%}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:17px;pointer-events:none}
+.slot{position:relative;aspect-ratio:1;border:1px solid var(--line);border-radius:5px;background:var(--well2) radial-gradient(circle at 50% 40%,#2b2219,var(--well2) 75%);display:grid;place-items:center;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.slot .lbl{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-size:15px;color:var(--dim);pointer-events:none}
+.slot img{width:88%;height:88%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 3px #000)}
+.slot.filled .lbl{display:none}
+.slot.target{border-color:var(--gold);box-shadow:0 0 14px #d8a65788 inset,0 0 10px #d8a65766}
+.slot.hover{border-color:#fff;box-shadow:0 0 18px #ffd08a inset}
+.slot:focus-visible,.item:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.res{margin-top:10px;display:grid;gap:11px}
+.row{display:grid;grid-template-columns:92px minmax(0,1fr) 92px;gap:10px;align-items:center}
+.row b{font-weight:700}
+.bar{position:relative;height:18px;border:1px solid #000;border-radius:3px;background:linear-gradient(90deg,#0f0c0a 75%,#3a2b21 75%)}
+.bar i{position:absolute;inset:0 auto 0 0;width:0;transition:width .35s ease;border-radius:2px 0 0 2px}
+.bar u{position:absolute;inset:0 auto 0 75%;width:0;transition:width .35s ease;background:currentColor;opacity:.5}
+.bar s{position:absolute;top:-6px;bottom:-6px;left:calc(75% - 2px);width:4px;border-radius:2px;background:var(--gold);z-index:1}
+.tick{position:relative;height:16px}
+.tick span{position:absolute;left:75%;bottom:2px;transform:translateX(-50%);font-size:15px;font-weight:700;color:var(--gold);white-space:nowrap}
+.val{text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
+.val small{color:var(--dim)}
+.val b{display:inline-block;width:2ch;text-align:right;font-weight:inherit}   /* values cap at 75, so two digits: the % sign stays in one column */
+.capped .val{color:var(--ok)}
+.sum{margin-top:12px;display:flex;align-items:center;gap:12px}
+.sum button{margin-left:auto}
+button{font:600 17px "Alegreya Sans",sans-serif;color:var(--ink);background:#3a2e23;border:1px solid var(--frame);border-radius:4px;padding:10px 16px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--gold)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#win{display:none;flex:1;padding:10px 12px;border:1px solid var(--ok);border-radius:4px;background:#86dd4f1a;color:#d9f7c4}
+#win.on{display:block}
+#inv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ghd{grid-column:1/-1;font:600 16px Cinzel,serif;color:var(--dim);margin:6px 0 -2px;border-bottom:1px solid var(--line);padding-bottom:2px}
+.ghd:first-child{margin-top:0}
+.item{position:relative;display:grid;grid-template-columns:56px minmax(0,1fr);gap:8px;align-items:center;padding:6px;border:1px solid var(--line);border-radius:5px;background:var(--card);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;min-height:72px}
+.item:hover{border-color:var(--gold)}
+.item img{width:56px;height:56px;object-fit:contain;filter:drop-shadow(0 2px 3px #000);pointer-events:none}
+.item .nm{font-size:16px;line-height:1.15;color:var(--ink);font-weight:500}
+.tags{display:flex;flex-wrap:wrap;gap:2px 7px;margin-top:3px;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.f{color:var(--fire)}.c{color:var(--cold)}.l{color:var(--light)}.p{color:var(--poison)}
+.item.worn{opacity:.3;border-style:dashed;cursor:pointer}
+.item.worn img{filter:grayscale(1)}
+.item.worn::after{content:"Equipped";position:absolute;left:6px;bottom:6px;width:56px;text-align:center;font-size:15px;color:var(--gold);background:#1c1714cc;border-radius:3px}
+@media(max-width:520px){#inv{grid-template-columns:repeat(2,minmax(0,1fr))}.paper{grid-template-columns:68px minmax(0,1fr) 68px}.row{grid-template-columns:78px minmax(0,1fr) 84px}}
+#ghost{position:fixed;left:0;top:0;width:72px;height:72px;pointer-events:none;z-index:10;display:none;filter:drop-shadow(0 6px 8px #000)}
+#tip{position:fixed;z-index:11;pointer-events:none;display:none;background:#1c1714f2;color:var(--ink);border:1px solid var(--gold);border-radius:4px;padding:8px 10px;font-size:17px;min-width:170px}
+#tip h3{margin:0 0 4px;font:600 17px Cinzel,serif;color:var(--gold)}
+#tip div{display:flex;justify-content:space-between;gap:14px}
+@media(prefers-reduced-motion:reduce){.bar i,.bar u{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <section class="panel" aria-label="Character">
+    <h2>Character <small id="count">0 / 6 equipped</small></h2>
+    <div class="paper">
+      <div class="col" id="colL"></div>
+      <div id="view"><div id="load">Loading hero…</div></div>
+      <div class="col" id="colR"></div>
+    </div>
+    <div class="res" id="res"></div>
+    <div class="sum"><div id="win" role="status"></div><button id="reset" type="button">Unequip all</button></div>
+  </section>
+  <section class="panel" aria-label="Inventory">
+    <h2>Inventory <small>drag onto a slot, or click</small></h2>
+    <div id="inv"></div>
+  </section>
+</main>
+<img id="ghost" alt="">
+<div id="tip"></div>
+<script src="assets.js"></script>
+<script>
+// Images and models made from the licensed Synty POLYGON pack ship scrambled in assets.js (tools/pack_assets.py):
+// zlib-compressed, then XOR'd with an xorshift32 keystream. This deters casual downloading; it is not real protection.
+window.ASSETS=(async()=>{
+  const b=Uint8Array.from(atob(window.ASSETS_PACK),c=>c.charCodeAt(0));
+  let x=0x7A3C91E5>>>0;   // must match SEED in tools/pack_assets.py
+  for(let i=0;i<b.length;i++){x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;b[i]^=x&255}
+  const u=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+  const n=new DataView(u.buffer).getUint32(0,true),head=JSON.parse(new TextDecoder().decode(u.subarray(4,4+n))),A={};
+  for(const[k,[o,l,t]]of Object.entries(head)){const p=u.subarray(4+n+o,4+n+o+l);A[k]=t?URL.createObjectURL(new Blob([p],{type:t})):p.slice().buffer}
+  document.querySelectorAll('img[data-asset]').forEach(i=>i.src=A[i.dataset.asset]);
+  return A})();
+</script>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const A=await window.ASSETS;   // unscrambled Synty-derived files: blob URLs for images, ArrayBuffer for the model
+const ICON=id=>A[`icons/${id}.png`];
+
+const CAP=75;
+const EL=[{k:'f',n:'Fire',c:'--fire'},{k:'c',n:'Cold',c:'--cold'},{k:'l',n:'Lightning',c:'--light'},{k:'p',n:'Poison',c:'--poison'}];
+const SLOTS=[
+  {id:'helm',n:'Helm',side:'L'},{id:'chest',n:'Chest',side:'L'},{id:'gloves',n:'Gloves',side:'L'},
+  {id:'shoulders',n:'Shoulders',side:'R'},{id:'pants',n:'Pants',side:'R'},{id:'boots',n:'Boots',side:'R'}];
+// base body meshes each slot replaces
+// Plain clothes shown when a slot is empty: a short-sleeved linen shirt and trousers, bare forearms and feet.
+const BASE={helm:['Chr_Hair_10'],chest:['Chr_Torso_Male_00','Chr_ArmUpperLeft_Male_00','Chr_ArmUpperRight_Male_00'],
+  gloves:['Chr_HandLeft_Male_00','Chr_HandRight_Male_00','Chr_ArmLowerLeft_Male_00','Chr_ArmLowerRight_Male_00'],
+  pants:['Chr_Hips_Male_14'],boots:['Chr_LegLeft_Male_00','Chr_LegRight_Male_00','Chr_LegLeft_Male_00_Foot','Chr_LegRight_Male_00_Foot'],shoulders:[]};
+const BASEMAT={Chr_Torso_Male_00:'linen',Chr_ArmUpperLeft_Male_00:'linen',Chr_ArmUpperRight_Male_00:'linen',
+  Chr_Hips_Male_14:'linenDk',Chr_LegLeft_Male_00:'linenDk',Chr_LegRight_Male_00:'linenDk'};
+const ALWAYS=['Chr_Head_Male_02','Chr_Eyebrow_Male_01'];
+// r = [fire, cold, lightning, poison]
+const ITEMS=[
+  {id:'helm_a',slot:'helm',n:'Stormwarden Helm',tex:'helm_a',r:[0,10,40,0],m:['Chr_HeadCoverings_No_Hair_04']},
+  {id:'helm_b',slot:'helm',n:'Ursine Cowl',tex:'01',r:[0,20,25,0],m:['Chr_HeadCoverings_No_Hair_09']},
+  {id:'helm_c',slot:'helm',n:'Miasma Hood',tex:'05',r:[0,0,20,30],m:['Chr_HeadCoverings_No_Hair_01']},
+  {id:'chest_a',slot:'chest',n:'Obsidian Cuirass',tex:'chest_a',r:[30,10,0,10],m:['Chr_Torso_Male_16','Chr_ArmUpperLeft_Male_05','Chr_ArmUpperRight_Male_05']},
+  {id:'chest_b',slot:'chest',n:'Fenwalker Jerkin',tex:'06',r:[15,0,0,35],m:['Chr_Torso_Male_14','Chr_ArmUpperLeft_Male_13','Chr_ArmUpperRight_Male_13']},
+  {id:'chest_c',slot:'chest',n:'Emberguard Hauberk',tex:'02',r:[35,0,10,10],m:['Chr_Torso_Male_10','Chr_ArmUpperLeft_Male_20','Chr_ArmUpperRight_Male_20']},
+  {id:'pants_a',slot:'pants',n:'Thunderplate Tassets',tex:'01',r:[0,20,40,0],m:['Chr_Hips_Male_22']},
+  {id:'pants_b',slot:'pants',n:'Bogstrider Leggings',tex:'pants_b',r:[10,15,0,30],m:['Chr_Hips_Male_13']},
+  {id:'pants_c',slot:'pants',n:'Viper Kilt',tex:'pants_c',r:[0,0,25,35],m:['Chr_Hips_Male_26']},
+  {id:'gloves_a',slot:'gloves',n:'Cinder Gauntlets',tex:'gloves_a',r:[25,0,0,25],m:['Chr_HandLeft_Male_12','Chr_HandRight_Male_12','Chr_ArmLowerLeft_Male_15','Chr_ArmLowerRight_Male_15']},
+  {id:'gloves_b',slot:'gloves',n:'Tanner’s Bracers',tex:'gloves_b',r:[20,0,10,20],m:['Chr_HandLeft_Male_09','Chr_HandRight_Male_09','Chr_ArmLowerLeft_Male_10','Chr_ArmLowerRight_Male_10']},
+  {id:'gloves_c',slot:'gloves',n:'Frostweave Wraps',tex:'gloves_c',r:[10,40,0,0],m:['Chr_HandLeft_Male_08','Chr_HandRight_Male_08','Chr_ArmLowerLeft_Male_18','Chr_ArmLowerRight_Male_18']},
+  {id:'boots_a',slot:'boots',n:'Galvanic Sabatons',tex:'boots_a',r:[10,25,15,0],m:['Chr_LegLeft_Male_14','Chr_LegRight_Male_14']},
+  {id:'boots_b',slot:'boots',n:'Yeti-Fur Boots',tex:'01',r:[20,30,0,0],m:['Chr_LegLeft_Male_09','Chr_LegRight_Male_09']},
+  {id:'boots_c',slot:'boots',n:'Leyline Striders',tex:'boots_c',r:[0,10,0,40],m:['Chr_LegLeft_Male_12','Chr_LegRight_Male_12']},
+  {id:'shoulders_a',slot:'shoulders',n:'Horned Mantle',tex:'02',r:[20,0,10,20],m:['Chr_ShoulderAttachLeft_06','Chr_ShoulderAttachRight_06']},
+  {id:'shoulders_b',slot:'shoulders',n:'Direwolf Pauldrons',tex:'shoulders_b',r:[15,30,10,0],m:['Chr_ShoulderAttachLeft_09','Chr_ShoulderAttachRight_09']},
+  {id:'shoulders_c',slot:'shoulders',n:'Oathsworn Spaulders',tex:'shoulders_c',r:[20,0,15,15],m:['Chr_ShoulderAttachLeft_11','Chr_ShoulderAttachRight_11']}];
+const byId=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
+const $=id=>document.getElementById(id);
+
+let eq={};
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({eq}));
+
+// ---------- UI ----------
+const tags=r=>EL.map((e,i)=>r[i]?`<span class="${e.k}">${r[i]} ${e.n.slice(0,1)}</span>`:'').join('');
+for(const s of SLOTS){
+  const d=document.createElement('div');
+  d.className='slot';d.dataset.slot=s.id;d.tabIndex=0;d.setAttribute('role','button');
+  d.innerHTML=`<span class="lbl">${s.n}</span>`;
+  $(s.side==='L'?'colL':'colR').append(d);
+}
+$('inv').innerHTML=SLOTS.map(s=>`<div class="ghd">${s.n}</div>`+ITEMS.filter(i=>i.slot===s.id).map(i=>
+  `<div class="item" tabindex="0" role="button" data-id="${i.id}"><img src="${ICON(i.id)}" alt=""><div><div class="nm">${i.n}</div><div class="tags">${tags(i.r)}</div></div></div>`).join('')).join('');
+$('res').innerHTML=`<div class="row" aria-hidden="true"><span></span><div class="tick"><span>75% cap</span></div><span></span></div>`+
+  EL.map(e=>`<div class="row" id="r_${e.k}"><b style="color:var(${e.c})">${e.n}</b><div class="bar"><i style="background:var(${e.c})"></i><u style="color:var(${e.c})"></u><s></s></div><span class="val"></span></div>`).join('');
+
+function render(){
+  const tot=[0,0,0,0];
+  for(const s of SLOTS){
+    const el=document.querySelector(`.slot[data-slot=${s.id}]`), it=byId[eq[s.id]];
+    el.classList.toggle('filled',!!it);
+    el.querySelector('img')?.remove();
+    if(it){const im=new Image();im.src=ICON(it.id);im.alt=it.n;el.prepend(im);it.r.forEach((v,i)=>tot[i]+=v)}
+    el.setAttribute('aria-label',s.n+': '+(it?it.n:'empty'));
+  }
+  const worn=new Set(Object.values(eq));
+  document.querySelectorAll('.item').forEach(e=>e.classList.toggle('worn',worn.has(e.dataset.id)));
+  let waste=0,capped=0;
+  EL.forEach((e,i)=>{
+    const row=$('r_'+e.k),v=tot[i],eff=Math.min(v,CAP),over=Math.max(0,v-CAP);
+    waste+=over;if(v>=CAP)capped++;
+    row.classList.toggle('capped',v>=CAP);
+    row.querySelector('i').style.width=eff+'%';
+    row.querySelector('u').style.width=Math.min(over,25)+'%';
+    row.querySelector('.val').innerHTML=`<b>${eff}</b>%`+(over?` <small>+${over} over</small>`:'');
+  });
+  const n=Object.values(eq).filter(Boolean).length;
+  $('count').textContent=`${n} / 6 equipped`;
+  const w=$('win');
+  if(capped===4){w.className='on';w.textContent='All four resistances capped!'}
+  else if(n===6){w.className='on';w.style.borderColor='var(--line)';w.style.background='#0003';w.style.color='var(--dim)';w.textContent=`${capped} of 4 capped. Try swapping a piece.`}
+  else{w.className='';}
+  if(capped===4){w.style.cssText=''}
+  updateModel();
+}
+function equip(id){const it=byId[id];eq[it.slot]=eq[it.slot]===id?null:id;render();flash(it.slot)}
+function unequip(slot){eq[slot]=null;render()}
+function flash(slot){const el=document.querySelector(`.slot[data-slot=${slot}]`);el.animate?.([{boxShadow:'0 0 22px #ffd08a inset'},{boxShadow:'none'}],{duration:450})}
+$('reset').onclick=()=>{eq={};render()};
+
+// ---------- drag ----------
+const ghost=$('ghost'),tip=$('tip');
+let drag=null;
+function targetAt(x,y){
+  const el=document.elementFromPoint(x,y);
+  return{slot:el?.closest('.slot'),view:el?.closest('#view'),inv:el?.closest('#inv')};
+}
+document.addEventListener('pointerdown',e=>{
+  const item=e.target.closest('.item'),slot=e.target.closest('.slot');
+  if(!item&&!(slot&&eq[slot.dataset.slot]))return;
+  const id=item?item.dataset.id:eq[slot.dataset.slot];
+  drag={id,from:item?'inv':'slot',x:e.clientX,y:e.clientY,moved:false,src:item||slot};
+  e.preventDefault();
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag){hoverTip(e);return}
+  if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;
+  if(!drag.moved){
+    drag.moved=true;hideTip();
+    ghost.src=ICON(drag.id);ghost.style.display='block';
+    document.querySelector(`.slot[data-slot=${byId[drag.id].slot}]`).classList.add('target');
+  }
+  ghost.style.transform=`translate(${e.clientX-36}px,${e.clientY-36}px)`;
+  const t=targetAt(e.clientX,e.clientY);
+  document.querySelectorAll('.slot').forEach(s=>s.classList.toggle('hover',s===t.slot&&s.dataset.slot===byId[drag.id].slot));
+});
+function endDrag(e){
+  if(!drag)return;
+  const d=drag;drag=null;ghost.style.display='none';
+  document.querySelectorAll('.slot').forEach(s=>s.classList.remove('target','hover'));
+  const it=byId[d.id];
+  if(!d.moved){ if(d.from==='inv')equip(d.id); else unequip(it.slot); return }
+  if(e.type==='pointercancel')return;
+  const t=targetAt(e.clientX,e.clientY);
+  if((t.slot&&t.slot.dataset.slot===it.slot)||t.view){ if(eq[it.slot]!==d.id){eq[it.slot]=d.id;render();flash(it.slot)} }
+  else if(d.from==='slot'&&!t.slot)unequip(it.slot);
+}
+document.addEventListener('pointerup',endDrag);
+document.addEventListener('pointercancel',endDrag);
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  const item=e.target.closest?.('.item'),slot=e.target.closest?.('.slot');
+  if(item){e.preventDefault();equip(item.dataset.id)}
+  else if(slot&&eq[slot.dataset.slot]){e.preventDefault();unequip(slot.dataset.slot)}
+});
+function hoverTip(e){
+  const el=e.target.closest?.('.item,.slot');
+  const id=el?(el.dataset.id||eq[el.dataset.slot]):null;
+  if(!id||e.pointerType==='touch'){hideTip();return}
+  const it=byId[id];
+  tip.innerHTML=`<h3>${it.n}</h3>`+EL.map((x,i)=>`<div><span>${x.n} resistance</span><b class="${x.k}">${it.r[i]?'+'+it.r[i]+'%':'—'}</b></div>`).join('')+
+    `<div style="margin-top:4px;color:var(--dim)"><span>${el.classList.contains('slot')?'Click to unequip':eq[it.slot]===id?'Equipped · click to remove':'Click to equip'}</span></div>`;
+  tip.style.display='block';
+  const w=tip.offsetWidth,h=tip.offsetHeight;
+  let x=e.clientX+16,y=e.clientY+16;
+  if(x+w>innerWidth-8)x=e.clientX-w-16; if(y+h>innerHeight-8)y=e.clientY-h-16;
+  tip.style.left=Math.max(8,x)+'px';tip.style.top=Math.max(8,y)+'px';
+}
+function hideTip(){tip.style.display='none'}
+document.addEventListener('pointerleave',hideTip);
+
+// ---------- 3D ----------
+const view=$('view');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+view.append(renderer.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(30,1,0.1,50);
+cam.position.set(0.9,1.25,3.9);
+const ctl=new OrbitControls(cam,renderer.domElement);
+ctl.target.set(0,0.95,0);ctl.enableZoom=false;ctl.enablePan=false;ctl.enableDamping=true;
+ctl.minPolarAngle=1.0;ctl.maxPolarAngle=1.75;ctl.update();
+scene.add(new THREE.HemisphereLight(0xfff1dd,0x3a2a1c,1.6));
+const key=new THREE.DirectionalLight(0xffe2c0,2.4);key.position.set(2,4,3);scene.add(key);
+const rim=new THREE.DirectionalLight(0x9fc4ff,1.6);rim.position.set(-3,2.5,-3);scene.add(rim);
+const disc=new THREE.Mesh(new THREE.CircleGeometry(0.6,48),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.35}));
+disc.rotation.x=-Math.PI/2;disc.position.y=0.002;scene.add(disc);
+
+const nodes={},texs={},mats={};
+let ready=false;
+function updateModel(){
+  if(!ready)return;
+  for(const k in nodes)nodes[k].visible=false;
+  ALWAYS.forEach(n=>{const o=nodes[n];if(o){o.visible=true;o.material=mats['01']}});
+  for(const s of SLOTS){
+    const it=byId[eq[s.id]];
+    if(it)it.m.forEach(n=>{const o=nodes[n];if(o){o.visible=true;o.material=mats[it.tex]}});
+    else BASE[s.id].forEach(n=>{const o=nodes[n];if(o){o.visible=true;o.material=mats[BASEMAT[n]||'01']}});
+  }
+}
+function resize(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(view);resize();
+const clock=new THREE.Clock();let mixer=null;
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+renderer.setAnimationLoop(()=>{const dt=clock.getDelta();if(mixer&&!calm.matches)mixer.update(dt);ctl.update();renderer.render(scene,cam)});
+
+const tl=new THREE.TextureLoader();
+// The model (hero.glb), its tint textures (tex/*.png) and the item icons come from the scrambled assets.js bundle.
+async function texFrom(uri,src){
+  const t=await tl.loadAsync(uri);
+  t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;if(src.isTexture){t.magFilter=src.magFilter;t.minFilter=src.minFilter;t.wrapS=src.wrapS;t.wrapT=src.wrapT}else{t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestMipmapLinearFilter}t.needsUpdate=true;
+  return t;
+}
+(async()=>{
+  try{
+    const glb=A['hero.glb'];
+    const g=await new GLTFLoader().parseAsync(glb,'');
+    let baseMat;
+    g.scene.traverse(o=>{if(o.isMesh){nodes[o.name]=o;o.frustumCulled=false;baseMat=baseMat||o.material}});
+    const src=baseMat.map;
+    await Promise.all(Object.keys(A).filter(n=>n.startsWith('tex/')).map(n=>n.slice(4,-4)).map(async k=>{
+      const m=baseMat.clone();m.metalness=0;m.roughness=0.85;mats[k]=m;
+      try{m.map=await texFrom(A['tex/'+k+'.png'],src||{});m.needsUpdate=true}catch(e){console.warn('texture',k,e)}
+    }));
+    mats.linen=new THREE.MeshStandardMaterial({color:0xb4c0c6,roughness:0.95,metalness:0});
+    mats.linenDk=new THREE.MeshStandardMaterial({color:0x5f5e57,roughness:0.95,metalness:0});
+    if(g.animations.length){mixer=new THREE.AnimationMixer(g.scene);mixer.clipAction(g.animations[0]).play();mixer.update(0)}
+    scene.add(g.scene);ready=true;$('load').remove();updateModel();
+  }catch(e){console.error(e);const el=$('load');if(el)el.textContent='Could not load the 3D model: '+e.message}
+})();
+
+const start=d=>{eq=d?.eq||{};render()};
+hot?.ready?hot.ready(start):start(hot?.data??{});
+</script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crit balance puzzle</title>
+<meta name="claude:search" content="An action RPG damage puzzle: drag sapphires and emeralds into the six sockets of a one-handed sword. Sapphires add critical hit chance and emeralds add critical hit damage, and the page shows normal, critical and average (expected) damage per hit, so the player finds the best balance. A dark fantasy item screen in bronze frames, like a loot game's gem socketing window.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--page:#F0ECD7;--panel:#2a221c;--panel2:#30271f;--card:#1c1714;--line:#4e3f30;--frame:#6e5a44;--gold:#d8a657;--ink:#e6dccb;--dim:#a8998a;
+--well:#3a2c20;--well2:#17120f;--ruby:#ff7a7a;--sapph:#79b4ff;--emer:#6fdc8c;--ok:#86dd4f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--page);color:var(--ink);font:18px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:6px solid var(--frame);border-radius:6px;padding:14px;display:flex;flex-direction:column}
+h2{font:600 20px/1.1 Cinzel,serif;margin:0 0 10px;color:var(--gold);display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+h2 small{font:500 16px "Alegreya Sans",sans-serif;color:var(--dim)}
+#view{position:relative;border-radius:4px;background:radial-gradient(closest-side at 50% 50%,var(--well),var(--well2));border:1px solid #0009;padding:clamp(28px,6vw,64px) clamp(8px,2vw,20px)}
+#blade{position:relative}
+#blade>img{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 10px #000a);pointer-events:none;user-select:none}
+.sock{position:absolute;width:4.9%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;padding:0;min-height:0;
+  background:radial-gradient(circle at 50% 58%,#55585d,#3d4044 60%,#2b2d31);border:2px solid #8a6a3e;box-shadow:inset 0 2px 4px #000b,inset 0 -1px 2px #ffffff22;cursor:pointer;touch-action:none}
+.sock::before{content:"";position:absolute;inset:-12px;border-radius:50%}
+.sock img{position:absolute;inset:8%;width:84%;height:84%;pointer-events:none;filter:drop-shadow(0 1px 2px #000c)}
+.sock img.ruby{inset:3%;width:94%;height:94%}
+.sock.hover{border-color:#ffe2a0;box-shadow:0 0 14px #ffd08a}
+.sock.target{border-color:var(--gold)}
+.sock:focus-visible,.gem:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.out div{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:10px 12px;display:grid;gap:2px}
+.out span{font:600 16px Cinzel,serif;color:var(--dim)}
+.out b{font:700 clamp(30px,4.4vw,44px)/1.05 Cinzel,serif;font-variant-numeric:tabular-nums}
+.out small{color:var(--dim);font-size:16px}
+.out .avg{border-color:var(--gold)}
+.out .avg b{color:var(--gold)}
+#ch{color:#ffb070}
+@media(max-width:520px){.out{grid-template-columns:minmax(0,1fr)}.out div{grid-template-columns:1fr auto;align-items:baseline}.out small{grid-column:1/-1}}
+.eqn{margin:10px 0 0;color:var(--dim);font-size:17px;font-variant-numeric:tabular-nums}
+.eqn b{color:var(--ink);font-weight:700}
+.sum{margin-top:auto;padding-top:12px;display:flex;align-items:center;gap:12px}
+.sum button{margin-left:auto}
+button{font:600 17px "Alegreya Sans",sans-serif;color:var(--ink);background:#3a2e23;border:1px solid var(--frame);border-radius:4px;padding:10px 16px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--gold)}
+#win{display:none;flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:#0003;color:var(--dim)}
+#win.on{display:block}
+#win.best{border-color:var(--ok);background:#86dd4f1a;color:#d9f7c4}
+#gems{display:grid;gap:10px}
+.gem{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:5px;background:var(--card);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:inherit;font:inherit;text-align:left;min-height:84px}
+.gem:hover{border-color:var(--gold)}
+.gem img{width:64px;height:64px;filter:drop-shadow(0 3px 4px #000);pointer-events:none}
+.gem .nm{font:600 19px Cinzel,serif;color:var(--ink)}
+.gem .fx{font-weight:700;font-size:17px}
+.gem .ct{font-size:16px;color:var(--dim);text-align:right;white-space:nowrap}
+.gem .ct b{display:block;font:700 24px Cinzel,serif;color:var(--ink)}
+.base{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}
+.base h3{font:600 17px Cinzel,serif;color:var(--dim);margin:0 0 6px}
+.base div{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-variant-numeric:tabular-nums}
+.base div b{font-weight:700}
+#ghost{position:fixed;left:0;top:0;width:60px;height:60px;pointer-events:none;z-index:10;display:none;filter:drop-shadow(0 6px 8px #000)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <section class="panel" aria-label="Sword">
+    <h2>Arming sword <small id="count">6 / 6 sockets filled</small></h2>
+    <div id="view"><div id="blade"><img data-asset="sword.png" width="1760" height="331" alt="A one-handed steel sword with six gem sockets along its blade"></div></div>
+    <div class="out">
+      <div><span>Normal hit</span><b id="nh">–</b><small id="nhs"></small></div>
+      <div><span>Critical hit</span><b id="ch">–</b><small id="chs"></small></div>
+      <div class="avg"><span>Average damage</span><b id="av">–</b><small>expected per hit</small></div>
+    </div>
+    <p class="eqn" id="eqn"></p>
+    <div class="sum"><div id="win" role="status"></div><button id="reset" type="button">Empty sockets</button></div>
+  </section>
+  <section class="panel" aria-label="Gems">
+    <h2>Gems <small>drag onto a socket, or click</small></h2>
+    <div id="gems"></div>
+    <div class="base">
+      <h3>Sword without gems</h3>
+      <div><span>Base damage</span><b>200</b></div>
+      <div><span>Critical hit chance</span><b>5%</b></div>
+      <div><span>Critical hit damage</span><b>+100%</b></div>
+    </div>
+  </section>
+</main>
+<img id="ghost" alt="">
+<script src="assets.js"></script>
+<script>
+// Images and models made from the licensed Synty POLYGON pack ship scrambled in assets.js (tools/pack_assets.py):
+// zlib-compressed, then XOR'd with an xorshift32 keystream. This deters casual downloading; it is not real protection.
+window.ASSETS=(async()=>{
+  const b=Uint8Array.from(atob(window.ASSETS_PACK),c=>c.charCodeAt(0));
+  let x=0x7A3C91E5>>>0;   // must match SEED in tools/pack_assets.py
+  for(let i=0;i<b.length;i++){x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;b[i]^=x&255}
+  const u=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+  const n=new DataView(u.buffer).getUint32(0,true),head=JSON.parse(new TextDecoder().decode(u.subarray(4,4+n))),A={};
+  for(const[k,[o,l,t]]of Object.entries(head)){const p=u.subarray(4+n+o,4+n+o+l);A[k]=t?URL.createObjectURL(new Blob([p],{type:t})):p.slice().buffer}
+  document.querySelectorAll('img[data-asset]').forEach(i=>i.src=A[i.dataset.asset]);
+  return A})();
+</script>
+
+<script>
+{
+// Socket centres on sword.png, in % of the image (measured from the render).
+const SOCK=[[32.10,49.85],[41.08,49.70],[50.06,49.70],[59.03,49.85],[68.01,49.24],[76.99,50.00]];
+const BASE=200,RUBY=25,USE=['sapphire','emerald'];
+const GEMS=[
+  {id:'ruby',n:'Ruby',fx:`+${RUBY} base damage`,c:'--ruby'},
+  {id:'sapphire',n:'Sapphire',fx:'+10% critical hit chance',c:'--sapph'},
+  {id:'emerald',n:'Emerald',fx:'+50% critical hit damage',c:'--emer'}].filter(g=>USE.includes(g.id));
+const byId=Object.fromEntries(GEMS.map(g=>[g.id,g]));
+const $=i=>document.getElementById(i);
+
+// Gems are Cycles renders (tools/render_gems.py): trillion ruby, round brilliant sapphire, step-cut emerald.
+const svgOf=id=>`<img class="${id}" src="gems/${id}.png" alt="" draggable="false">`;
+
+// damage model
+const dmg=s=>{const c={ruby:0,sapphire:0,emerald:0};s.forEach(g=>g&&c[g]++);
+  const base=BASE+RUBY*c.ruby,ch=.05+.10*c.sapphire,mult=2+.5*c.emerald;
+  return{c,base,ch,mult,crit:base*mult,avg:base*(1-ch)+base*mult*ch}};
+let BEST=0;
+for(let r=0;r<=(byId.ruby?6:0);r++)for(let s=0;r+s<=6;s++){const x=dmg([...Array(r).fill('ruby'),...Array(s).fill('sapphire'),...Array(6-r-s).fill('emerald')]).avg;if(x>BEST)BEST=x}
+const fmt=x=>(Math.round(x*100)/100).toLocaleString('en-US',{maximumFractionDigits:2});
+const pct=x=>fmt(x*100)+'%';
+
+let sockets=Array(6).fill(null);
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({sockets}));
+
+$('blade').insertAdjacentHTML('beforeend',SOCK.map(([x,y],i)=>`<button class="sock" type="button" data-i="${i}" style="left:${x}%;top:${y}%"></button>`).join(''));
+$('gems').innerHTML=GEMS.map(g=>`<button class="gem" type="button" data-id="${g.id}">${svgOf(g.id)}<span><span class="nm">${g.n}</span><br><span class="fx" style="color:var(${g.c})">${g.fx}</span></span><span class="ct"><b id="ct_${g.id}">0</b>socketed</span></button>`).join('');
+const socks=[...document.querySelectorAll('.sock')];
+
+function render(){
+  socks.forEach((el,i)=>{const g=sockets[i];el.innerHTML=g?svgOf(g):'';
+    el.setAttribute('aria-label',`Socket ${i+1}: `+(g?byId[g].n+', click to remove':'empty'))});
+  const d=dmg(sockets),n=sockets.filter(Boolean).length;
+  GEMS.forEach(g=>$('ct_'+g.id).textContent=d.c[g.id]);
+  $('count').textContent=`${n} / 6 sockets filled`;
+  $('nh').textContent=fmt(d.base);
+  $('nhs').textContent=d.c.ruby?`${BASE} + ${d.c.ruby*RUBY} from rubies`:'base damage';
+  $('ch').textContent=fmt(d.crit);
+  $('chs').textContent=`×${fmt(d.mult)} (${pct(d.ch)} chance)`;
+  $('av').textContent=fmt(d.avg);
+  const hund=x=>`${fmt(x*100)}/100`;  // chances as fractions: multiplying by a percentage reads oddly
+  $('eqn').innerHTML=`${hund(1-d.ch)} × ${fmt(d.base)} + ${hund(d.ch)} × ${fmt(d.crit)} = <b>${fmt(d.avg)}</b> average`;
+  const w=$('win');
+  if(Math.abs(d.avg-BEST)<1e-9){w.className='on best';w.textContent='Maximum average damage!'}
+  else if(n===6){w.className='on';w.textContent='All sockets filled. A higher average is possible.'}
+  else w.className='';
+}
+function pop(i){if(!matchMedia('(prefers-reduced-motion: reduce)').matches)socks[i].animate?.([{transform:'translate(-50%,-50%) scale(1.35)',boxShadow:'0 0 22px #ffd08a'},{transform:'translate(-50%,-50%) scale(1)'}],{duration:320,easing:'ease-out'})}
+function place(id,i){
+  if(i==null)i=sockets.indexOf(null);
+  if(i<0){socks.forEach(s=>s.animate?.([{borderColor:'#ff7a7a'},{borderColor:'#8a6a3e'}],{duration:500}));return}
+  sockets[i]=id;render();pop(i);
+}
+function clear(i){sockets[i]=null;render()}
+$('reset').onclick=()=>{sockets=Array(6).fill(null);render()};
+
+// drag and click
+const ghost=$('ghost');let drag=null;
+const sockAt=(x,y)=>document.elementFromPoint(x,y)?.closest('.sock');
+document.addEventListener('pointerdown',e=>{
+  if(e.button)return;
+  const g=e.target.closest('.gem'),s=e.target.closest('.sock');
+  if(!g&&!(s&&sockets[s.dataset.i]))return;
+  drag={id:g?g.dataset.id:sockets[s.dataset.i],from:g?null:+s.dataset.i,x:e.clientX,y:e.clientY,moved:false};
+  e.preventDefault();
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;
+  if(!drag.moved){drag.moved=true;ghost.src=`gems/${drag.id}.png`;ghost.style.display='block';socks.forEach(s=>s.classList.add('target'))}
+  ghost.style.transform=`translate(${e.clientX-30}px,${e.clientY-30}px)`;
+  const t=sockAt(e.clientX,e.clientY);socks.forEach(s=>s.classList.toggle('hover',s===t));
+});
+function endDrag(e){
+  if(!drag)return;
+  const d=drag;drag=null;ghost.style.display='none';socks.forEach(s=>s.classList.remove('target','hover'));
+  if(!d.moved){d.from==null?place(d.id):clear(d.from);return}
+  if(e.type==='pointercancel')return;
+  const t=sockAt(e.clientX,e.clientY);
+  if(t){const i=+t.dataset.i;if(d.from!=null){sockets[d.from]=sockets[i]}sockets[i]=d.id;render();pop(i)}
+  else if(d.from!=null)clear(d.from);
+}
+document.addEventListener('pointerup',endDrag);
+document.addEventListener('pointercancel',endDrag);
+document.addEventListener('click',e=>{if(e.detail)return;
+  const g=e.target.closest('.gem'),s=e.target.closest('.sock');
+  if(g)place(g.dataset.id);else if(s&&sockets[s.dataset.i])clear(+s.dataset.i)});
+
+function start(data){
+  if(Array.isArray(data?.sockets)&&data.sockets.length===6)sockets=data.sockets.map(g=>byId[g]?g:null);
+  render();
+}
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

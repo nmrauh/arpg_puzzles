@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Armor and life puzzle</title>
-<meta name="claude:search" content="An action RPG defence puzzle about effective health: drag bloodstones and onyxes into the six sockets of a steel breastplate. Bloodstones add life and onyxes add armor, and the page shows damage reduction, effective health and how many 100-damage hits you survive. A dark fantasy item screen in bronze frames, like a loot game's gem socketing window.">
+<meta name="claude:search" content="An action RPG defense puzzle about effective health: drag rubies and onyxes into the six sockets of a steel breastplate. Rubies add life and onyxes add armor, and the page shows damage reduction, effective health and how many 100-damage hits you survive. A dark fantasy item screen in bronze frames, like a loot game's gem socketing window.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
 <style>
@@ -26,6 +26,7 @@ h2 small{font:500 16px "Alegreya Sans",sans-serif;color:var(--dim)}
   background:radial-gradient(circle at 50% 58%,#55585d,#3d4044 60%,#2b2d31);border:3px solid #8a6a3e;box-shadow:inset 0 3px 5px #000b,inset 0 -1px 2px #ffffff22,0 2px 4px #0007;cursor:pointer;touch-action:none}
 .sock::before{content:"";position:absolute;inset:-8px;border-radius:50%}
 .sock img{position:absolute;inset:8%;width:84%;height:84%;pointer-events:none;filter:drop-shadow(0 1px 2px #000c)}
+.sock img.ruby{inset:3%;width:94%;height:94%}
 .sock.hover{border-color:#ffe2a0;box-shadow:0 0 14px #ffd08a}
 .sock.target{border-color:var(--gold)}
 .sock:focus-visible,.gem:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
@@ -128,19 +129,19 @@ window.ASSETS=(async()=>{
 const LIFE=300,ARMOR=600,K=1000,PER_LIFE=100,PER_ARM=300,HIT=100;
 // Socket centres on armor.png, in % of the image: two columns of three on the plate.
 const SOCK=[[35.5,33],[64.5,33],[35.5,50.3],[64.5,50.3],[35.5,65.9],[64.5,65.9]];
-// Gems are Cycles renders (tools/render_cabochons.py): bloodstone and banded onyx cabochons.
+// Gems are Cycles renders: a trillion-cut ruby (tools/render_gems.py) and a banded onyx cabochon (tools/render_cabochons.py).
 const GEMS=[
-  {id:'bloodstone',n:'Bloodstone',fx:`+${PER_LIFE} life`,c:'--life'},
+  {id:'ruby',n:'Ruby',fx:`+${PER_LIFE} life`,c:'--life'},
   {id:'onyx',n:'Onyx',fx:`+${PER_ARM} armor`,c:'--arm'}];
 const byId=Object.fromEntries(GEMS.map(g=>[g.id,g]));
 const $=i=>document.getElementById(i);
 const img=id=>`<img class="${id}" src="gems/${id}.png" alt="" draggable="false">`;
 const fmt=(x,d=1)=>(Math.round(x*10**d)/10**d).toLocaleString('en-US',{maximumFractionDigits:d});
-const calc=s=>{const c={bloodstone:0,onyx:0};s.forEach(g=>g&&c[g]++);
-  const life=LIFE+PER_LIFE*c.bloodstone,arm=ARMOR+PER_ARM*c.onyx,dr=arm/(arm+K),ehp=life*(arm+K)/K;
+const calc=s=>{const c={ruby:0,onyx:0};s.forEach(g=>g&&c[g]++);
+  const life=LIFE+PER_LIFE*c.ruby,arm=ARMOR+PER_ARM*c.onyx,dr=arm/(arm+K),ehp=life*(arm+K)/K;
   return{c,life,arm,dr,ehp,taken:HIT*(1-dr),hits:ehp/HIT}};
 let BEST=0;
-for(let t=0;t<=6;t++){const x=calc([...Array(t).fill('bloodstone'),...Array(6-t).fill('onyx')]).ehp;if(x>BEST)BEST=x}
+for(let t=0;t<=6;t++){const x=calc([...Array(t).fill('ruby'),...Array(6-t).fill('onyx')]).ehp;if(x>BEST)BEST=x}
 const MAXLIFE=LIFE+6*PER_LIFE;
 
 let sockets=Array(6).fill(null);
@@ -158,7 +159,7 @@ function render(){
   GEMS.forEach(g=>$('ct_'+g.id).textContent=r.c[g.id]);
   $('count').textContent=`${n} / 6 sockets filled`;
   $('od').textContent=r.life.toLocaleString('en-US');
-  $('ods').textContent=`${LIFE} base`+(r.c.bloodstone?` + ${r.c.bloodstone*PER_LIFE} bloodstone`:'');
+  $('ods').textContent=`${LIFE} base`+(r.c.ruby?` + ${r.c.ruby*PER_LIFE} from rubies`:'');
   $('ob').textContent=fmt(r.dr*100)+'%';
   $('obs').textContent=`${r.arm.toLocaleString('en-US')} armor ÷ ${(r.arm+K).toLocaleString('en-US')}`;
   $('oa').textContent=fmt(r.ehp,0);

@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Three gem socket puzzle</title>
-<meta name="claude:search" content="An action RPG damage puzzle: drag rubies, sapphires and emeralds into the six sockets of a one-handed sword. Rubies add base damage, sapphires add critical hit chance and emeralds add critical hit damage, and the page shows normal, critical and average (expected) damage per hit. A dark fantasy item screen in bronze frames, like a loot game's gem socketing window.">
+<meta name="claude:search" content="An action RPG damage puzzle: drag diamonds, sapphires and emeralds into the six sockets of a one-handed sword. Diamonds add base damage, sapphires add critical hit chance and emeralds add critical hit damage, and the page shows normal, critical and average (expected) damage per hit. A dark fantasy item screen in bronze frames, like a loot game's gem socketing window.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:dark;--page:#F0ECD7;--panel:#2a221c;--panel2:#30271f;--card:#1c1714;--line:#4e3f30;--frame:#6e5a44;--gold:#d8a657;--ink:#e6dccb;--dim:#a8998a;
---well:#3a2c20;--well2:#17120f;--ruby:#ff7a7a;--sapph:#79b4ff;--emer:#6fdc8c;--ok:#86dd4f}
+--well:#3a2c20;--well2:#17120f;--diam:#cfeaff;--sapph:#79b4ff;--emer:#6fdc8c;--ok:#86dd4f}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--page);color:var(--ink);font:18px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
 main{max-width:1240px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px}
@@ -24,7 +24,7 @@ h2 small{font:500 16px "Alegreya Sans",sans-serif;color:var(--dim)}
   background:radial-gradient(circle at 50% 58%,#55585d,#3d4044 60%,#2b2d31);border:2px solid #8a6a3e;box-shadow:inset 0 2px 4px #000b,inset 0 -1px 2px #ffffff22;cursor:pointer;touch-action:none}
 .sock::before{content:"";position:absolute;inset:-12px;border-radius:50%}
 .sock img{position:absolute;inset:8%;width:84%;height:84%;pointer-events:none;filter:drop-shadow(0 1px 2px #000c)}
-.sock img.ruby{inset:3%;width:94%;height:94%}
+.sock img.diamond{inset:3%;width:94%;height:94%}
 .sock.hover{border-color:#ffe2a0;box-shadow:0 0 14px #ffd08a}
 .sock.target{border-color:var(--gold)}
 .sock:focus-visible,.gem:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
@@ -106,23 +106,23 @@ window.ASSETS=(async()=>{
 {
 // Socket centres on sword.png, in % of the image (measured from the render).
 const SOCK=[[32.10,49.85],[41.08,49.70],[50.06,49.70],[59.03,49.85],[68.01,49.24],[76.99,50.00]];
-const BASE=200,RUBY=25,USE=['ruby','sapphire','emerald'];
+const BASE=200,DIAM=25,USE=['diamond','sapphire','emerald'];
 const GEMS=[
-  {id:'ruby',n:'Ruby',fx:`+${RUBY} base damage`,c:'--ruby'},
+  {id:'diamond',n:'Diamond',fx:`+${DIAM} base damage`,c:'--diam'},
   {id:'sapphire',n:'Sapphire',fx:'+10% critical hit chance',c:'--sapph'},
   {id:'emerald',n:'Emerald',fx:'+50% critical hit damage',c:'--emer'}].filter(g=>USE.includes(g.id));
 const byId=Object.fromEntries(GEMS.map(g=>[g.id,g]));
 const $=i=>document.getElementById(i);
 
-// Gems are Cycles renders (tools/render_gems.py): trillion ruby, round brilliant sapphire, step-cut emerald.
+// Gems are Cycles renders (tools/render_gems.py): trillion-cut diamond, round brilliant sapphire, step-cut emerald.
 const svgOf=id=>`<img class="${id}" src="gems/${id}.png" alt="" draggable="false">`;
 
 // damage model
-const dmg=s=>{const c={ruby:0,sapphire:0,emerald:0};s.forEach(g=>g&&c[g]++);
-  const base=BASE+RUBY*c.ruby,ch=.05+.10*c.sapphire,mult=2+.5*c.emerald;
+const dmg=s=>{const c={diamond:0,sapphire:0,emerald:0};s.forEach(g=>g&&c[g]++);
+  const base=BASE+DIAM*c.diamond,ch=.05+.10*c.sapphire,mult=2+.5*c.emerald;
   return{c,base,ch,mult,crit:base*mult,avg:base*(1-ch)+base*mult*ch}};
 let BEST=0;
-for(let r=0;r<=(byId.ruby?6:0);r++)for(let s=0;r+s<=6;s++){const x=dmg([...Array(r).fill('ruby'),...Array(s).fill('sapphire'),...Array(6-r-s).fill('emerald')]).avg;if(x>BEST)BEST=x}
+for(let r=0;r<=(byId.diamond?6:0);r++)for(let s=0;r+s<=6;s++){const x=dmg([...Array(r).fill('diamond'),...Array(s).fill('sapphire'),...Array(6-r-s).fill('emerald')]).avg;if(x>BEST)BEST=x}
 const fmt=x=>(Math.round(x*100)/100).toLocaleString('en-US',{maximumFractionDigits:2});
 const pct=x=>fmt(x*100)+'%';
 
@@ -141,7 +141,7 @@ function render(){
   GEMS.forEach(g=>$('ct_'+g.id).textContent=d.c[g.id]);
   $('count').textContent=`${n} / 6 sockets filled`;
   $('nh').textContent=fmt(d.base);
-  $('nhs').textContent=d.c.ruby?`${BASE} + ${d.c.ruby*RUBY} from rubies`:'base damage';
+  $('nhs').textContent=d.c.diamond?`${BASE} + ${d.c.diamond*DIAM} from diamond${d.c.diamond>1?'s':''}`:'base damage';
   $('ch').textContent=fmt(d.crit);
   $('chs').textContent=`×${fmt(d.mult)} (${pct(d.ch)} chance)`;
   $('av').textContent=fmt(d.avg);
